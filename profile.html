@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile - Shirt Lelo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo"><i class="fas fa-tshirt"></i> Shirt<span>Lelo.com</span></a>
+            <div class="header-actions">
+                <button id="logoutBtn" class="btn" style="font-size: .9rem;">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" style="margin: 2rem auto;">
+        <h1 class="section-title">My Account</h1>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+            <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                <h3>Profile</h3>
+                <p><strong>Name:</strong> <span id="userName"></span></p>
+                <p><strong>Email:</strong> <span id="userEmail"></span></p>
+            </div>
+            <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                <h3>Saved Address</h3>
+                <div id="savedAddress">No address saved</div>
+                <button class="btn" style="margin-top: 1rem;" onclick="window.location.href='checkout.html'">Update in Checkout</button>
+            </div>
+        </div>
+        <div style="margin-top: 2rem; background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+            <h3>Order History</h3>
+            <div id="orderHistory">No orders yet</div>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user) window.location.href = 'login.html';
+
+        document.getElementById('userName').textContent = user.name || 'Guest';
+        document.getElementById('userEmail').textContent = user.email;
+
+        if (user.address && Object.keys(user.address).length) {
+            const addr = user.address;
+            document.getElementById('savedAddress').innerHTML = `${addr.street}<br>${addr.city}, ${addr.state} ${addr.pin}`;
+        }
+
+        if (user.orders && user.orders.length) {
+            document.getElementById('orderHistory').innerHTML = user.orders.map(o => `
+                <div style="border-bottom:1px solid #eee; padding:1rem 0;">
+                    <strong>Order #${o.id}</strong> - ₹${o.total} - ${new Date(o.date).toLocaleDateString()}
+                    <div style="font-size:.9rem; color:var(--gray);">${o.items} items</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('rememberUser');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Shirt Lelo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .auth-container { max-width: 400px; margin: 3rem auto; padding: 2rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .tab-btn { width: 50%; padding: 1rem; background: #f8f9fa; border: none; font-weight: 600; cursor: pointer; }
+        .tab-btn.active { background: var(--secondary); color: white; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: .5rem; font-weight: 600; }
+        .form-group input { width: 100%; padding: .75rem; border: 1px solid #ddd; border-radius: 4px; }
+        .remember-me { display: flex; align-items: center; gap: .5rem; margin: 1rem 0; font-size: .9rem; }
+        .auth-footer { text-align: center; margin-top: 1.5rem; font-size: .9rem; color: var(--gray); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo"><i class="fas fa-tshirt"></i> Shirt<span>Lelo.com</span></a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="auth-container">
+            <div style="display: flex; border-bottom: 1px solid #eee;">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="signup">Sign Up</button>
+            </div>
+
+            <form id="authForm" style="margin-top: 1.5rem;">
+                <div id="signupFields" style="display: none;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="name" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required />
+                </div>
+                <div class="remember-me" id="loginFields">
+                    <input type="checkbox" id="remember" />
+                    <label for="remember">Remember me</label>
+                </div>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;" id="submitBtn">
+                    Login
+                </button>
+            </form>
+            <p class="auth-footer">Demo: Use any email | Password: <code>123</code></p>
+        </div>
+    </div>
+
+    <script>
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const signupFields = document.getElementById('signupFields');
+        const loginFields = document.getElementById('loginFields');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('authForm');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const isSignup = btn.dataset.tab === 'signup';
+                signupFields.style.display = isSignup ? 'block' : 'none';
+                loginFields.style.display = isSignup ? 'none' : 'flex';
+                submitBtn.textContent = isSignup ? 'Create Account' : 'Login';
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const isSignup = submitBtn.textContent.includes('Create');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = isSignup ? document.getElementById('name').value : '';
+
+            if (isSignup) {
+                const user = { name, email, password, address: {}, orders: [] };
+                localStorage.setItem(`user_${email}`, JSON.stringify(user));
+                alert('Account created! Now login.');
+                window.location.reload();
+            } else {
+                const saved = localStorage.getItem(`user_${email}`);
+                if (!saved) return alert('User not found! Sign up first.');
+                const user = JSON.parse(saved);
+                if (user.password !== password) return alert('Wrong password!');
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                if (document.getElementById('remember').checked) {
+                    localStorage.setItem('rememberUser', email);
+                }
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Auto-fill remembered user
+        const remembered = localStorage.getItem('rememberUser');
+        if (remembered) {
+            const user = JSON.parse(localStorage.getItem(`user_${remembered}`));
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                if (window.location.pathname.includes('login')) {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
